@@ -1,0 +1,9 @@
+SERVER_PORT=3000
+{{- if .Config.HasDatabase}}
+
+DB_HOST=localhost
+DB_PORT={{.DBPortDefault}}
+DB_USER=root
+DB_PASSWORD=your_password
+DB_NAME={{.ProjectName}}
+{{- end}}

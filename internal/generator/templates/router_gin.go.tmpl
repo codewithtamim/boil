@@ -1,0 +1,19 @@
+package http
+
+import (
+	"{{.ModuleName}}/internal/delivery/http/middleware"
+
+	"github.com/gin-gonic/gin"
+)
+
+func NewRouter() *gin.Engine {
+	r := gin.Default()
+	r.Use(middleware.Recovery())
+	r.Use(middleware.Logging())
+
+	r.GET("/health", func(c *gin.Context) {
+		c.JSON(200, gin.H{"status": "ok"})
+	})
+
+	return r
+}

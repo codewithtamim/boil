@@ -1,0 +1,23 @@
+package http
+
+import (
+	"{{.ModuleName}}/internal/delivery/http/middleware"
+
+	"github.com/labstack/echo/v4"
+)
+
+func NewRouter() *echo.Echo {
+	e := echo.New()
+	e.HTTPErrorHandler = func(err error, c echo.Context) {
+		c.JSON(500, map[string]string{"error": err.Error()})
+	}
+
+	e.Use(middleware.Recovery())
+	e.Use(middleware.Logging())
+
+	e.GET("/health", func(c echo.Context) error {
+		return c.JSON(200, map[string]string{"status": "ok"})
+	})
+
+	return e
+}

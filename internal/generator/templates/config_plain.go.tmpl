@@ -1,0 +1,34 @@
+package config
+
+import "os"
+
+type Config struct {
+	ServerPort string
+{{- if .Config.HasDatabase}}
+	DBHost     string
+	DBPort     string
+	DBUser     string
+	DBPassword string
+	DBName     string
+{{- end}}
+}
+
+func Load() *Config {
+	return &Config{
+		ServerPort: getEnv("SERVER_PORT", "3000"),
+{{- if .Config.HasDatabase}}
+		DBHost:     getEnv("DB_HOST", "localhost"),
+		DBPort:     getEnv("DB_PORT", "{{.DBPortDefault}}"),
+		DBUser:     getEnv("DB_USER", "root"),
+		DBPassword: getEnv("DB_PASSWORD", ""),
+		DBName:     getEnv("DB_NAME", "{{.ProjectName}}"),
+{{- end}}
+	}
+}
+
+func getEnv(key, defaultValue string) string {
+	if value := os.Getenv(key); value != "" {
+		return value
+	}
+	return defaultValue
+}

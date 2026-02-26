@@ -1,0 +1,25 @@
+package http
+
+import (
+	"encoding/json"
+	"net/http"
+
+	"{{.ModuleName}}/internal/delivery/http/middleware"
+)
+
+func NewRouter() *http.ServeMux {
+	mux := http.NewServeMux()
+
+	handler := middleware.Recovery(middleware.Logging(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/health" && r.Method == http.MethodGet {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+			json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+			return
+		}
+		http.NotFound(w, r)
+	})))
+
+	mux.Handle("/", handler)
+	return mux
+}

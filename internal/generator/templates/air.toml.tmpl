@@ -1,0 +1,17 @@
+# Air - Live reload for Go apps
+# Run: air (or: go install github.com/air-verse/air@latest)
+root = "."
+tmp_dir = "tmp"
+{{- if .Config.UseGodotenv}}
+
+env_files = [".env"]
+{{- end}}
+
+[build]
+  cmd = "go build -o ./tmp/main ./cmd"
+  bin = "./tmp/main"
+  delay = 1000
+  exclude_dir = ["tmp", "vendor", "bin"]
+  exclude_regex = ["_test\\.go$"]
+  include_ext = ["go", "tpl", "tmpl"]
+  include_dir = []

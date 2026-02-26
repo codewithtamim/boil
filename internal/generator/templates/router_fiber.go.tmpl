@@ -1,0 +1,25 @@
+package http
+
+import (
+	"{{.ModuleName}}/internal/delivery/http/middleware"
+
+	"github.com/gofiber/fiber/v2"
+)
+
+// NewRouter creates and configures the Fiber app with middleware and routes.
+func NewRouter() *fiber.App {
+	app := fiber.New(fiber.Config{
+		ErrorHandler: func(c *fiber.Ctx, err error) error {
+			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		},
+	})
+
+	app.Use(middleware.Recovery())
+	app.Use(middleware.Logging())
+
+	app.Get("/health", func(c *fiber.Ctx) error {
+		return c.JSON(fiber.Map{"status": "ok"})
+	})
+
+	return app
+}

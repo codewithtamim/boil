@@ -1,0 +1,31 @@
+.PHONY: build run test clean{{if .Config.IncludeAir}} dev{{end}}{{if .Config.IncludeDocker}} docker-build docker-up{{end}}
+
+PROJECT := {{.ProjectName}}
+
+build:
+	go build -o bin/$(PROJECT) ./cmd
+
+run:
+	go run ./cmd
+
+test:
+	go test ./...
+
+clean:
+	rm -rf bin/ tmp/
+{{- if .Config.IncludeAir}}
+
+dev:
+	air
+{{- end}}
+{{- if .Config.IncludeDocker}}
+
+docker-build:
+	docker build -t $(PROJECT) .
+
+docker-up:
+	docker-compose up -d
+
+docker-down:
+	docker-compose down
+{{- end}}

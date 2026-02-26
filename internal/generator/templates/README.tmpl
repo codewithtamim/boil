@@ -1,0 +1,72 @@
+# {{.ProjectName}}
+
+A Go backend service built with clean architecture.
+
+## Structure
+
+```
+.
+├── cmd/                    # Application entrypoint
+├── internal/
+│   ├── config/            # Configuration loading
+│   ├── delivery/http/     # HTTP handlers, router, middleware
+│   ├── domain/            # Domain entities (add your models here)
+│   ├── repository/        # Data access layer
+│   └── usecase/           # Business logic (add your use cases here)
+├── go.mod
+└── go.sum
+```
+
+## Getting started
+
+```bash
+# Install dependencies
+go mod tidy
+
+{{- if .Config.UseGodotenv}}
+
+# Copy environment template and configure
+cp .env.example .env
+# Edit .env with your settings
+{{- end}}
+
+# Run the server
+go run ./cmd
+```
+
+The server starts on `http://localhost:3000` by default. Try the health endpoint:
+
+```bash
+curl http://localhost:3000/health
+```
+
+## Development
+
+```bash
+# Build
+go build -o bin/{{.ProjectName}} ./cmd
+
+# Run tests
+go test ./...
+{{- if .Config.IncludeAir}}
+
+# Hot reload (requires: go install github.com/air-verse/air@latest)
+air
+# or: make dev
+{{- end}}
+{{- if .Config.IncludeMakefile}}
+
+# Or use Make
+make build
+make run
+make test
+{{- end}}
+{{- if .Config.IncludeDocker}}
+
+## Docker
+
+```bash
+docker-compose up -d
+```
+{{- end}}
+

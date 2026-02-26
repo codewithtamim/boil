@@ -1,0 +1,39 @@
+package middleware
+
+import (
+	"log"
+	"time"
+
+	"github.com/gofiber/fiber/v2"
+)
+
+// Recovery recovers from panics and returns 500.
+func Recovery() fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		defer func() {
+			if r := recover(); r != nil {
+				log.Printf("Panic recovered: %v", r)
+				c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Internal server error"})
+			}
+		}()
+		return c.Next()
+	}
+}
+
+// Logging logs HTTP requests with method, path, status, and duration.
+func Logging() fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		start := time.Now()
+		path := c.Path()
+		method := c.Method()
+		ip := c.IP()
+
+		err := c.Next()
+
+		duration := time.Since(start)
+		status := c.Response().StatusCode()
+		log.Printf("[%s] %s %s %d %v", method, path, ip, status, duration)
+
+		return err
+	}
+}
